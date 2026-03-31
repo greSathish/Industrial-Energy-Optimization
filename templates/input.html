@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    /* 1. SCROLLABLE CONTAINER FIX - Prevents page breaking and allows viewing full data */
+    .table-scroll-container {
+        max-height: 420px; /* Limits height to show about 10 rows; scroll to see the rest */
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        margin-top: 15px;
+        background: #ffffff;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+    
+    /* 2. READ-ONLY APPEARANCE FIX - Makes inputs look like clean report text */
+    .read-only-input {
+        background: transparent !important;
+        border: none !important;
+        color: var(--text-main);
+        font-weight: 500;
+        pointer-events: none; /* Disables mouse interaction */
+        width: 100%;
+        padding: 8px 5px;
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    /* 3. STICKY HEADER - Headers stay visible while you scroll data */
+    .data-table thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: var(--primary-blue) !important;
+    }
+    
+    .data-table thead th {
+        color: white !important;
+        background-color: var(--primary-blue) !important;
+        border-bottom: 2px solid var(--dark-blue);
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    /* 4. TABLE SPACING & VISIBILITY */
+    .data-table td {
+        vertical-align: middle;
+        padding: 8px 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .delete-btn-cell {
+        text-align: center;
+        width: 50px;
+    }
+
+    .verified-icon {
+        color: var(--success);
+        font-size: 16px;
+    }
+</style>
+
+<div class="page-header animate-fade-in">
+    <h1><i class="fas fa-edit"></i> System Data Input</h1>
+    <p class="subtitle">Upload industrial telemetry files (PDF/Excel) for automated EMSformer analysis.</p>
+</div>
+
+<div class="input-dashboard-grid animate-slide-up">
+    
+    <!-- LEFT COLUMN: Historical & Environmental Data -->
+    <div class="input-panel">
+        <div class="panel-header">
+            <h3>A. Historical & Environmental Data</h3>
+        </div>
+        
+        <!-- Functional File Upload Zone -->
+        <div class="file-upload-zone" id="dropZone">
+            <label for="file-upload" class="custom-file-upload">
+                <i class="fas fa-cloud-upload-alt"></i> Upload Data Files (.csv, .pdf, .xlsx)
+            </label>
+            <input id="file-upload" type="file" accept=".csv, .pdf, .xlsx" style="display:none;"/>
+            <span class="file-hint" id="fileStatus">Select a file to automatically analyze industrial patterns.</span>
+        </div>
+
+        <!-- THE SCROLLABLE WRAPPER -->
+        <div class="table-scroll-container">
+            <table class="data-table" id="telemetryTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time Slot</th>
+                        <th>Avg Temp</th>
+                        <th>Humidity</th>
+                        <th>Usage</th>
+                        <th class="delete-btn-cell">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="6" class="empty-state" style="text-align: center; padding: 60px; color: var(--text-muted);">
+                            <i class="fas fa-file-medical" style="font-size: 32px; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                            Waiting for industrial report upload...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Manual Add Button Hidden as requested for professional automation -->
+        <button type="button" id="manualAddBtn" class="secondary-btn add-row-btn" style="display: none;">
+            <i class="fas fa-plus"></i> Add Machine Row
+        </button>
+
+        <hr class="section-divider">
+
+        <div class="panel-header">
+            <h3>B. Sensor Stream Configuration</h3>
+        </div>
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Industrial Sensor Suite</label>
+                <select class="form-control" id="sensorSuite">
+                    <option>Smart Meter (Power Quality)</option>
+                    <option>Thermal Imaging Sensor</option>
+                    <option>Vibration Analysis Tool</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Environment Context</label>
+                <select class="form-control" id="envContext">
+                    <option>External Weather Station (NWP API)</option>
+                    <option>Internal HVAC Controller</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Operational Variables -->
+    <div class="input-panel">
+        <div class="panel-header">
+            <h3>C. Operational Variables & Directives</h3>
+        </div>
+        
+        <div class="form-group">
+            <label for="prodUnits">Production Units Target</label>
+            <input type="number" id="prodUnits" class="form-control" value="1500">
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label>Shift Type</label>
+                <select id="shiftType" class="form-control">
+                    <option value="Day Shift">Day Shift (09:00 - 17:00)</option>
+                    <option value="Night Shift">Night Shift (21:00 - 05:00)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Maintenance Status</label>
+                <select id="maintenanceStatus" class="form-control">
+                    <option>Optimal (No Issues)</option>
+                    <option>Maintenance Required</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group range-group">
+            <label>Shift Efficiency Intensity</label>
+            <div class="range-wrapper">
+                <span class="range-label">Low</span>
+                <input type="range" id="shiftEfficiency" min="0" max="100" value="75" class="slider">
+                <span class="range-label">High</span>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <div class="form-group checkbox-group-container">
+            <label class="checkbox-label">
+                <input type="checkbox" id="detectAnomalies" checked>
+                <span class="custom-checkbox"></span>
+                <strong>AI Anomaly Detection Active</strong>
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label>Optimization Goals</label>
+            <div class="checkbox-grid">
+                <label class="checkbox-label"><input type="checkbox" id="optPeak" checked> <span class="custom-checkbox"></span> Peak Demand</label>
+                <label class="checkbox-label"><input type="checkbox" id="optEff" checked> <span class="custom-checkbox"></span> Max Efficiency</label>
+                <label class="checkbox-label"><input type="checkbox" id="optCost"> <span class="custom-checkbox"></span> Min Cost</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="maxPower">Max Power Threshold (kW)</label>
+            <input type="number" id="maxPower" class="form-control" value="500">
+        </div>
+
+        <div class="submit-container">
+            <button id="runBtn" class="primary-btn run-btn" onclick="submitData()" disabled style="opacity: 0.5; cursor: not-allowed;">
+    <i class="fas fa-microchip"></i> Run Prediction & Optimization Model
+</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const fileInput = document.getElementById('file-upload');
+    const tableBody = document.getElementById('tableBody');
+    const statusText = document.getElementById('fileStatus');
+
+    // 1. AUTOMATIC FILE ANALYSIS (PDF/EXCEL/CSV)
+    fileInput.addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        statusText.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Reading ${file.name}...`;
+        
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await fetch('/api/analyze_file', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                statusText.innerHTML = `<i class="fas fa-check-circle" style="color: var(--success);"></i> ${file.name} Analyzed Successfully.`;
+                populateTable(data.rows);
+            } else {
+                throw new Error(data.message);
+            }
+        } catch (error) {
+            statusText.innerHTML = `<i class="fas fa-exclamation-circle" style="color: var(--danger);"></i> Analysis failed. Try CSV/PDF.`;
+            console.error(error);
+        }
+    });
+
+    // 2. POPULATE READ-ONLY TABLE
+    function populateTable(rows) {
+        tableBody.innerHTML = ''; // Clear empty state message
+        
+        rows.forEach((row) => {
+            const tr = document.createElement('tr');
+            // We use the 'read-only-input' class and 'readonly' attribute to lock data
+            tr.innerHTML = `
+                <td><input type="text" class="read-only-input" value="${row.date}" readonly></td>
+                <td><input type="text" class="read-only-input" value="${row.time_slot}" readonly></td>
+                <td><input type="text" class="read-only-input" value="${row.temp}°C" readonly></td>
+                <td><input type="text" class="read-only-input" value="${row.humidity}%" readonly></td>
+                <td><input type="text" class="read-only-input" value="${row.usage} kWh" readonly></td>
+                <td class="delete-btn-cell"><i class="fas fa-check-circle verified-icon" title="AI Verified Data"></i></td>
+            `;
+            tableBody.appendChild(tr);
+        });
+        const btn = document.getElementById('runBtn');
+    btn.disabled = false;
+    btn.style.opacity = "1";
+    btn.style.cursor = "pointer";
+    }
+
+    // 3. SUBMIT DATA & MOVE AUTOMATICALLY TO LIVE ANALYTICS
+    // 3. SUBMIT DATA & MOVE AUTOMATICALLY TO LIVE ANALYTICS
+async function submitData() {
+    const tableBody = document.getElementById('tableBody');
+    const btn = document.getElementById('runBtn');
+    
+    // --- NEW VALIDATION BLOCK START ---
+    // Check if the table still contains the "Waiting for upload" message or is empty
+    const hasData = tableBody.querySelectorAll('tr:not(.empty-state)').length > 0;
+    
+    if (!hasData) {
+        alert("Action Blocked: Please upload an industrial telemetry file (.csv, .pdf, or .xlsx) before running the model.");
+        return; // Stops the function here
+    }
+    // --- NEW VALIDATION BLOCK END ---
+
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-brain fa-spin"></i> Calculating EMSformer Weights...';
+    btn.disabled = true;
+
+    // ... (rest of your existing code to gather payload and fetch /api/predict) ...
+
+        // Gather UI inputs
+        const payload = {
+            prod_units: document.getElementById('prodUnits').value,
+            max_power: document.getElementById('maxPower').value,
+            shift_type: document.getElementById('shiftType').value,
+            detect_anomalies: document.getElementById('detectAnomalies').checked,
+            opt_peak: document.getElementById('optPeak').checked,
+            opt_eff: document.getElementById('optEff').checked
+        };
+        
+        try {
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            
+            // Redirect to the Live Analytics page with the new Run ID
+            if(result.redirect) {
+                window.location.href = result.redirect;
+            } else {
+                throw new Error("Redirect URL missing from server response.");
+            }
+        } catch (error) {
+            console.error("Error running prediction:", error);
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            alert("Error connecting to AI Engine. Please ensure Flask is running.");
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="home-container">
+    <!-- Hero Section -->
+    <div class="hero-section animate-fade-in">
+        <div class="hero-content">
+            <h1 class="hero-title">Intelligent Energy Optimization</h1>
+            <p class="hero-subtitle">Developed by: Sathish Kumar M, Saravanan N, Sabarish G</p>
+            <p class="hero-subtitle">Transforming industrial power consumption from a reactive liability into a predictive, strategic asset using deep learning.</p>
+            <button class="primary-btn hero-btn" onclick="window.location.href='{{ url_for('input_analytics') }}'">
+                <i class="fas fa-bolt"></i> Get Started with Analytics
+            </button>
+        </div>
+    </div>
+
+    <!-- Project Description Section -->
+    <div class="panel animate-slide-up" style="animation-delay: 0.1s;">
+        <div class="panel-header">
+            <h3><i class="fas fa-info-circle"></i> Project Overview</h3>
+        </div>
+        <p class="project-description">
+            Industrial plants currently account for a massive portion of global energy consumption. Traditional energy management relies on reactive monitoring, leading to heavy demand penalties and invisible energy leaks. This project introduces a data-driven framework powered by the <strong>EMSformer</strong>—a hybrid deep learning architecture. By synthesizing historical load, weather data, and production targets, the system accurately forecasts energy demands, identifies anomalies, and provides prescriptive load-shifting strategies.
+        </p>
+    </div>
+
+    <!-- How the AI Works Section -->
+    <div class="panel animate-slide-up" style="animation-delay: 0.2s;">
+        <div class="panel-header">
+            <h3><i class="fas fa-brain"></i> How Our Machine Learning Works</h3>
+        </div>
+        
+        <div class="ai-mechanisms-grid">
+            <!-- Mechanism 1 -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fas fa-border-all"></i></div>
+                <h4>1. Patch Embedding</h4>
+                <p>Instead of analyzing single data points, the system segments time-series data into "patches". This allows the AI to understand the local context of a production cycle—like a machine startup phase—rather than getting lost in minute-by-minute noise.</p>
+            </div>
+
+            <!-- Mechanism 2 -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fas fa-project-diagram"></i></div>
+                <h4>2. Probabilistic Sparse Attention</h4>
+                <p>Using Transformer architecture, the AI looks at the entire history simultaneously. "Sparse Attention" mathematically filters out irrelevant background noise, focusing computing power only on historical moments that match the current factory state.</p>
+            </div>
+
+            <!-- Mechanism 3 -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fas fa-wave-square"></i></div>
+                <h4>3. BiLSTM Refinement</h4>
+                <p>The Transformer's output is passed through a Bidirectional Long Short-Term Memory (BiLSTM) layer. This acts as a temporal stabilizer, correcting errors and ensuring the forecasted power curve is smooth, realistic, and highly accurate.</p>
+            </div>
+            
+            <!-- Mechanism 4 -->
+            <div class="info-card">
+                <div class="card-icon"><i class="fas fa-cogs"></i></div>
+                <h4>4. Prescriptive Optimization</h4>
+                <p>The system doesn't just predict; it acts. The Optimization Engine cross-references the forecasted peaks with electricity tariffs to suggest precise load-shifting actions (e.g., "Throttle Compressor B") to avoid demand penalties.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sustainability & SDG Goals Section -->
+    <div class="panel animate-slide-up" style="animation-delay: 0.3s;">
+        <div class="panel-header">
+            <h3><i class="fas fa-globe-americas"></i> Global Impact & Sustainability</h3>
+        </div>
+        <p class="project-description" style="margin-bottom: 20px;">
+            Beyond financial savings, this system is engineered to meet strict international environmental mandates. By reducing energy waste, we directly support the United Nations Sustainable Development Goals (SDGs):
+        </p>
+        
+        <div class="sdg-grid">
+            <div class="sdg-item">
+                <i class="fas fa-lightbulb"></i>
+                <span><strong>SDG 7:</strong> Affordable & Clean Energy</span>
+            </div>
+            <div class="sdg-item">
+                <i class="fas fa-industry"></i>
+                <span><strong>SDG 9:</strong> Industry, Innovation & Infrastructure</span>
+            </div>
+            <div class="sdg-item">
+                <i class="fas fa-leaf"></i>
+                <span><strong>SDG 13:</strong> Climate Action (CO2 Reduction)</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

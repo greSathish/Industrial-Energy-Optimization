@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-area"></i> Live Analytics & System Output</h1>
+    <p class="subtitle">Real-time prediction results, financial optimization, and anomaly detection.</p>
+</div>
+
+{% if no_data %}
+    <div class="panel animate-fade-in" style="text-align: center; padding: 100px 20px; border: 2px dashed #cbd5e1;">
+        <i class="fas fa-chart-line" style="font-size: 50px; color: #cbd5e1; margin-bottom: 20px;"></i>
+        <h2 style="color: #6c757d;">Please enter data for analysis</h2>
+        <p>No active telemetry detected. Please run an optimization from the Enter Analytics page.</p>
+        <br>
+        <a href="{{ url_for('input_analytics') }}" class="primary-btn">
+            <i class="fas fa-edit"></i> Go to Enter Analytics
+        </a>
+    </div>
+{% else %}
+    <div class="output-dashboard-grid">
+        
+        <div class="output-column left-column">
+            
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>A. Multi-Horizon Forecasting Analytics</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+                <div class="metrics-row">
+                    <div class="metric-card">
+                        <span class="metric-title">AI Confidence</span>
+                        <strong class="metric-value highlight-blue">{{ run_data.confidence | default('94.2') }}%</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Peak Time</span>
+                        <strong class="metric-value highlight-red">{{ run_data.peak_time | default('14:30') }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>B. Predicted Efficiency</h3>
+                </div>
+                <div class="speedometer-container">
+                    <canvas id="efficiencyGauge"></canvas>
+                    <div class="gauge-label">
+                        <strong class="gauge-percentage">{{ run_data.efficiency | default('78') }}%</strong>
+                        <span>Total Efficiency Achieved</span>
+                    </div>
+                    <div style="margin-top: 40px; padding: 0 15px; width: 100%;">
+                        <h5 style="text-align: left; color: #6c757d; font-size: 11px; text-transform: uppercase; margin-bottom: 5px;">Energy Utilization Breakdown</h5>
+                        <canvas id="utilizationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="output-column right-column">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>C. Financial Optimization & Load Shifting</h3>
+                </div>
+                <div class="metrics-row">
+                    <div class="metric-card large-metric">
+                        <span class="metric-title">Projected Cost Savings (next 24h)</span>
+                        <strong class="metric-value highlight-green">${{ run_data.savings | default('1,250') }}</strong>
+                    </div>
+                </div>
+                <div class="chart-container small-chart">
+                    <h4>Peak Power Threshold Comparison (kW)</h4>
+                    <canvas id="peakPowerBarChart"></canvas>
+                </div>
+                <div class="goals-section">
+                    <ul>
+                        <li><strong>Primary Goal:</strong> {{ run_data.primary_goal | default('Reduced Peak Demand') }}</li>
+                        <li><strong>Secondary Goal:</strong> {{ run_data.secondary_goal | default('Maximize Efficiency') }}</li>
+                    </ul>
+                    <div class="status-alert success-alert">
+                        <i class="fas fa-check-circle"></i> {{ run_data.model_status | default('Model Configuration is optimal.') }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel split-panel">
+                <div class="sub-panel anomaly-section">
+                    <div class="panel-header">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Anomaly Detection</h4>
+                    </div>
+                    <div class="anomaly-status warning">
+                        <strong>{{ run_data.anomaly_count | default('0') }}</strong> Anomalies Detected
+                    </div>
+                    <p class="diagnostic-text">{{ run_data.anomaly_text | default('Normal operation.') }}</p>
+                </div>
+                <div class="sub-panel sustainability-section">
+                    <div class="panel-header">
+                        <h4><i class="fas fa-leaf"></i> Sustainability (SDG 13)</h4>
+                    </div>
+                    <div class="sustainability-metric">
+                        <span class="metric-title">CO2 Reduction</span>
+                        <strong class="metric-value highlight-green">{{ run_data.co2_reduction | default('0.0') }} Tonnes</strong>
+                    </div>
+                    <p class="sustainability-impact">
+                        <i class="fas fa-tree"></i> Equivalent to {{ run_data.trees_planted | default('0') }} Trees
+                    </p>
+                </div>
+            </div>
+
+            
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. Capture the real data from Flask
+    const rawData = {{ graph_data | tojson | safe if graph_data else 'null' }};
+    const runMetrics = {
+        efficiency: {{ run_data.efficiency if run_data else 0 }},
+        savings: "{{ run_data.savings if run_data else '$0' }}"
+    };
+
+    // 2. Pass this data to your Charting function
+    if (rawData) {
+        window.currentChartData = rawData;
+        window.currentMetrics = runMetrics;
+    }
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

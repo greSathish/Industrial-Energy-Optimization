@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <h1><i class="fas fa-file-alt"></i> Previous Reports</h1>
+    <p class="subtitle">Access, view, and download your historical energy prediction runs.</p>
+</div>
+
+<div class="panel animate-slide-up">
+    <div class="panel-header">
+        <h3><i class="fas fa-history"></i> Your Saved Optimization Runs</h3>
+        <button class="primary-btn small-btn" onclick="window.location.href='{{ url_for('input_analytics') }}'">
+            <i class="fas fa-plus"></i> New Run
+        </button>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table history-table">
+            <thead>
+                <tr>
+                    <th>Run ID</th>
+                    <th>Date & Time</th>
+                    <th>Target Units</th>
+                    <th>Projected Savings</th>
+                    <th>AI Confidence</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Jinja2 loop to dynamically generate rows from the database -->
+                {% if runs %}
+                    {% for run in runs %}
+                    <tr>
+                        <td class="fw-bold">#{{ run.id }}</td>
+                        <td>{{ run.timestamp }}</td>
+                        <td>{{ run.prod_units }}</td>
+                        <td class="success fw-bold">{{ run.savings }}</td>
+                        <td>{{ run.confidence }}%</td>
+                        <td class="action-cell">
+                            <!-- Direct View Button -->
+                            <a href="{{ url_for('live_analytics', run_id=run.id) }}" class="action-btn view-btn" title="View Dashboard">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <!-- Empty State if the user has no reports yet -->
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-folder-open empty-icon"></i>
+                            <p>No previous reports found. Head over to <strong>Enter Analytics</strong> to run your first optimization.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

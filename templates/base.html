@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Track | Smart Manufacturing</title>
+    
+    <!-- Google Fonts for Professional Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Dashboard Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- External CSS Links -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    
+    <!-- Chart.js for Live Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="light-mode">
+
+    <!-- SLIDABLE DASHBOARD (SIDEBAR) -->
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-area">
+                <i class="fas fa-bolt logo-icon"></i>
+                <h2>ENERGY TRACK</h2>
+            </div>
+            <!-- Close button only visible on mobile -->
+            <button id="close-sidebar-btn" class="mobile-only-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <hr class="sidebar-divider">
+
+        <!-- Navigation Links -->
+        <ul class="nav-links">
+            <li>
+                <a href="{{ url_for('home') }}" class="nav-item">
+                    <i class="fas fa-home"></i> <span>Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('input_analytics') }}" class="nav-item">
+                    <i class="fas fa-edit"></i> <span>Enter Analytics</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('live_analytics') }}" class="nav-item">
+                    <i class="fas fa-chart-area"></i> <span>Live Analytics</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('history') }}" class="nav-item">
+                    <i class="fas fa-file-alt"></i> <span>Previous Reports</span>
+                </a>
+            </li>
+
+            <!-- Settings Dropdown -->
+            <li class="dropdown-container">
+                <a href="#" id="settings-toggle" class="nav-item dropdown-btn">
+                    <i class="fas fa-cog"></i> <span>Settings</span> 
+                    <i class="fas fa-chevron-down caret"></i>
+                </a>
+                <ul class="dropdown-menu" id="settings-menu">
+                    <li>
+                        <a href="#" id="theme-toggle" class="dropdown-item">
+                            <i class="fas fa-moon"></i> Dark / Light Mode
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-sliders-h"></i> System Preferences
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+       
+
+        <!-- Bottom Section: Profile & Exit -->
+        <div class="sidebar-footer">
+            <hr class="sidebar-divider">
+            <div class="profile-info">
+                <!-- Dynamically fetches the logged-in user's name -->
+                <p class="user-name"><i class="fas fa-user-circle"></i> {{ session.get('username', 'Logged In User') }}</p>
+                <p class="user-dept">Computer Science & Engineering</p>
+                <p class="user-college">Panimalar Engineering College</p>
+            </div>
+            
+            <!-- Exit Icon Redirecting to Login -->
+            <a href="{{ url_for('logout') }}" class="exit-btn">
+                <i class=\"fas fa-sign-out-alt\"></i> <span>Exit Dashboard</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <div id="main-wrapper" class="main-wrapper">
+        
+        <!-- Top Navigation Bar for Mobile & General Layout -->
+        <header class="top-header">
+            <button id="hamburger-btn" class="hamburger-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-title">
+                <h4>Industrial Plant Optimization</h4>
+            </div>
+        </header>
+
+        <!-- Dynamic Content injected by other pages (Home, Input, Output, etc.) -->
+        <main class="content-container">
+            {% block content %}
+            <!-- Content from other HTML files will appear here -->
+            {% endblock %}
+        </main>
+
+    </div>
+
+    <!-- External JavaScript -->
+    
+    
+    <!-- Block for page-specific scripts -->
+    {% block scripts %}
+    {% endblock %}
+    
+</body>
+</html>
